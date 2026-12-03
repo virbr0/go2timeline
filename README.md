@@ -5,6 +5,25 @@ A fast forensic super-timeline tool. Inspired by [Plaso/log2timeline](https://gi
 
 ---
 
+## Step 0: Just Grab the Binary (The Reckless Way)
+
+If you place trust in my Claude vibe-coded binaries (you really shouldn't), you can skip all the build steps and just download the pre-built release:
+
+```bash
+# Linux x86_64
+curl -L https://github.com/virbr0/go2timeline/releases/latest/download/go2timeline-v0.1.0-linux-amd64.tar.gz | tar xz
+
+# Linux ARM64
+curl -L https://github.com/virbr0/go2timeline/releases/latest/download/go2timeline-v0.1.0-linux-arm64.tar.gz | tar xz
+
+# Then just run it
+./go2timeline-linux-amd64 --preprocess /path/to/evidence -o timeline.db
+```
+
+No Go, no compiler, no build step. Just raw, unverified binaries from the internet. Living dangerously. If you want to do it the right way and actually see what you're running, keep reading.
+
+---
+
 ## Step 1: Get Go
 
 You need Go 1.22+ installed. If you don't have it:
