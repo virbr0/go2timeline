@@ -7,23 +7,29 @@ import (
 	"os"
 	"time"
 
-	"howett.net/plist"
+	"github.com/micromdm/plist"
 )
 
 var macEpoch = time.Date(2001, 1, 1, 0, 0, 0, 0, time.UTC)
 
-// TimeFromMacAbsolute performs the TimeFromMacAbsolute operation.
 func TimeFromMacAbsolute(secs float64) time.Time {
 	return macEpoch.Add(time.Duration(secs * float64(time.Second)))
 }
 
-// Decode performs the Decode operation.
 func Decode(r io.ReadSeeker, v any) error {
-	decoder := plist.NewDecoder(r)
-	return decoder.Decode(v)
+	// Detect binary vs XML plist format via magic bytes.
+	var magic [6]byte
+	n, _ := r.Read(magic[:])
+	if _, err := r.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+
+	if n >= 6 && string(magic[:]) == "bplist" {
+		return plist.NewBinaryDecoder(r).Decode(v)
+	}
+	return plist.NewXMLDecoder(r).Decode(v)
 }
 
-// DecodeFile performs the DecodeFile operation.
 func DecodeFile(path string, v any) error {
 	f, err := os.Open(path) //nolint:gosec // G304: forensic tool opens evidence files by path
 	if err != nil {

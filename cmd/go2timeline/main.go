@@ -3,17 +3,18 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
 	"runtime"
+	"strings"
 	"syscall"
 
 	"github.com/go2timeline/go2timeline/internal/engine"
 	"github.com/go2timeline/go2timeline/pkg/parser/registry"
 	"github.com/go2timeline/go2timeline/pkg/storage/sqlite"
-	"github.com/spf13/cobra"
 
 	_ "github.com/go2timeline/go2timeline/parsers/airport"
 	_ "github.com/go2timeline/go2timeline/parsers/apache_access"
@@ -89,98 +90,102 @@ import (
 var version = "0.1.0"
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "parsers" {
+		for name, p := range registry.All() {
+			fmt.Printf("  %-20s %s\n", name, p.Description())
+		}
+		return
+	}
+
 	var (
 		storagePath string
 		workers     int
-		parsers     []string
+		parsersFlag string
 		recursive   bool
 		logLevel    string
 		hostname    string
 		preprocess  bool
+		showVersion bool
 	)
 
-	root := &cobra.Command{
-		Use:   "go2timeline [source-path]",
-		Short: "Go2Timeline — fast forensic timeline generation",
-		Long: `Go2Timeline extracts timestamped events from forensic artifacts
-and aggregates them into a timeline for analysis.
+	flag.StringVar(&storagePath, "o", "", "Output storage file (default: timeline.db)")
+	flag.IntVar(&workers, "w", runtime.NumCPU(), "Number of worker goroutines")
+	flag.StringVar(&parsersFlag, "p", "", "Comma-separated parsers to enable (default: all)")
+	flag.BoolVar(&recursive, "r", true, "Recurse into subdirectories")
+	flag.StringVar(&logLevel, "log-level", "info", "Log level (debug, info, warn, error)")
+	flag.StringVar(&hostname, "hostname", "", "Override hostname for all events")
+	flag.BoolVar(&preprocess, "preprocess", true, "Auto-detect hostname/timezone/OS from artifacts")
+	flag.BoolVar(&showVersion, "version", false, "Print version and exit")
 
-A Go reimplementation of Plaso (log2timeline), designed for speed.`,
-		Version: version,
-		Args:    cobra.ExactArgs(1),
-		RunE: func(_ *cobra.Command, args []string) error {
-			level := slog.LevelInfo
-
-			switch logLevel {
-			case "debug":
-				level = slog.LevelDebug
-			case "warn":
-				level = slog.LevelWarn
-			case "error":
-				level = slog.LevelError
-			}
-
-			logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}))
-
-			sourcePath := args[0]
-
-			info, err := os.Stat(sourcePath)
-			if err != nil {
-				return fmt.Errorf("source path: %w", err)
-			}
-
-			if !info.IsDir() {
-				recursive = false
-			}
-
-			if storagePath == "" {
-				storagePath = "timeline.db"
-			}
-
-			store := sqlite.New()
-			eng := engine.New(engine.Config{
-				SourcePath:  sourcePath,
-				StoragePath: storagePath,
-				Workers:     workers,
-				Parsers:     parsers,
-				Recursive:   recursive,
-				Hostname:    hostname,
-				Preprocess:  preprocess,
-			}, store, logger)
-
-			ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
-			defer cancel()
-
-			if err := eng.Run(ctx); err != nil {
-				return err
-			}
-
-			fmt.Fprintf(os.Stderr, "\nTimeline written to %s\n", storagePath)
-
-			return nil
-		},
+	flag.Usage = func() {
+		fmt.Fprintf(os.Stderr, "Go2Timeline %s — fast forensic timeline generation\n\n", version)
+		fmt.Fprintf(os.Stderr, "Usage: go2timeline [flags] <source-path>\n")
+		fmt.Fprintf(os.Stderr, "       go2timeline parsers          List available parsers\n\n")
+		fmt.Fprintf(os.Stderr, "Flags:\n")
+		flag.PrintDefaults()
 	}
 
-	root.Flags().StringVarP(&storagePath, "storage", "o", "", "Output storage file (default: timeline.db)")
-	root.Flags().IntVarP(&workers, "workers", "w", runtime.NumCPU(), "Number of worker goroutines")
-	root.Flags().StringSliceVarP(&parsers, "parsers", "p", nil, "Parsers to enable (default: all)")
-	root.Flags().BoolVarP(&recursive, "recursive", "r", true, "Recurse into subdirectories")
-	root.Flags().StringVar(&logLevel, "log-level", "info", "Log level (debug, info, warn, error)")
-	root.Flags().StringVar(&hostname, "hostname", "", "Override hostname for all events")
-	root.Flags().BoolVar(&preprocess, "preprocess", true, "Auto-detect hostname/timezone/OS from artifacts")
+	flag.Parse()
 
-	listCmd := &cobra.Command{
-		Use:   "parsers",
-		Short: "List available parsers",
-		Run: func(_ *cobra.Command, _ []string) {
-			for name, p := range registry.All() {
-				fmt.Printf("  %-20s %s\n", name, p.Description())
-			}
-		},
+	if showVersion {
+		fmt.Printf("go2timeline %s\n", version)
+		return
 	}
-	root.AddCommand(listCmd)
 
-	if err := root.Execute(); err != nil {
+	if flag.NArg() != 1 {
+		flag.Usage()
 		os.Exit(1)
 	}
+
+	var parsers []string
+	if parsersFlag != "" {
+		parsers = strings.Split(parsersFlag, ",")
+	}
+
+	level := slog.LevelInfo
+	switch logLevel {
+	case "debug":
+		level = slog.LevelDebug
+	case "warn":
+		level = slog.LevelWarn
+	case "error":
+		level = slog.LevelError
+	}
+
+	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}))
+	sourcePath := flag.Arg(0)
+
+	info, err := os.Stat(sourcePath)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: source path: %v\n", err)
+		os.Exit(1)
+	}
+	if !info.IsDir() {
+		recursive = false
+	}
+
+	if storagePath == "" {
+		storagePath = "timeline.db"
+	}
+
+	store := sqlite.New()
+	eng := engine.New(engine.Config{
+		SourcePath:  sourcePath,
+		StoragePath: storagePath,
+		Workers:     workers,
+		Parsers:     parsers,
+		Recursive:   recursive,
+		Hostname:    hostname,
+		Preprocess:  preprocess,
+	}, store, logger)
+
+	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer cancel()
+
+	if err := eng.Run(ctx); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+
+	fmt.Fprintf(os.Stderr, "\nTimeline written to %s\n", storagePath)
 }

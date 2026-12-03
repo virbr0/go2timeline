@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -17,60 +18,72 @@ import (
 	jsonout "github.com/go2timeline/go2timeline/pkg/output/json"
 	"github.com/go2timeline/go2timeline/pkg/output/l2t"
 	"github.com/go2timeline/go2timeline/pkg/storage/sqlite"
-	"github.com/spf13/cobra"
 )
 
 var version = "0.1.0"
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "kusto-schema" {
+		fmt.Println(adx.KustoCreateTable)
+		fmt.Println()
+		fmt.Println(adx.KustoMapping)
+		return
+	}
+
 	var (
 		outputFormat string
 		outputFile   string
 		filterExpr   string
 		startTime    string
 		endTime      string
-		dataTypes    []string
-		parsers      []string
+		dataTypes    string
+		parsers      string
 		contains     string
 		limit        int64
+		showVersion  bool
 	)
 
-	root := &cobra.Command{
-		Use:   "go2sort [timeline.db]",
-		Short: "Go2Sort — read, filter, and output timeline events",
-		Long: `Go2Sort reads events from a Go2Timeline storage file,
-applies filters, and outputs them in various formats.
+	flag.StringVar(&outputFormat, "f", "jsonl", "Output format (jsonl, csv, l2tcsv, adx)")
+	flag.StringVar(&outputFile, "o", "", "Output file (default: stdout)")
+	flag.StringVar(&filterExpr, "filter", "", "Filter expression")
+	flag.StringVar(&startTime, "start", "", "Start time filter (RFC3339)")
+	flag.StringVar(&endTime, "end", "", "End time filter (RFC3339)")
+	flag.StringVar(&dataTypes, "data-type", "", "Comma-separated data types to filter by")
+	flag.StringVar(&parsers, "parser", "", "Comma-separated parser names to filter by")
+	flag.StringVar(&contains, "contains", "", "Free-text search in message/filename")
+	flag.Int64Var(&limit, "limit", 0, "Maximum events to output (0 = unlimited)")
+	flag.BoolVar(&showVersion, "version", false, "Print version and exit")
 
-Equivalent to Plaso's psort tool.`,
-		Version: version,
-		Args:    cobra.ExactArgs(1),
-		RunE: func(_ *cobra.Command, args []string) error {
-			return runSort(args[0], outputFormat, outputFile, filterExpr, startTime, endTime, dataTypes, parsers, contains, limit)
-		},
+	flag.Usage = func() {
+		fmt.Fprintf(os.Stderr, "Go2Sort %s — read, filter, and output timeline events\n\n", version)
+		fmt.Fprintf(os.Stderr, "Usage: go2sort [flags] <timeline.db>\n")
+		fmt.Fprintf(os.Stderr, "       go2sort kusto-schema          Print Kusto/ADX table creation commands\n\n")
+		fmt.Fprintf(os.Stderr, "Flags:\n")
+		flag.PrintDefaults()
 	}
 
-	root.Flags().StringVarP(&outputFormat, "format", "f", "jsonl", "Output format (jsonl, csv, l2tcsv, adx)")
-	root.Flags().StringVarP(&outputFile, "output", "o", "", "Output file (default: stdout)")
-	root.Flags().StringVar(&filterExpr, "filter", "", "Filter expression")
-	root.Flags().StringVar(&startTime, "start", "", "Start time filter (RFC3339)")
-	root.Flags().StringVar(&endTime, "end", "", "End time filter (RFC3339)")
-	root.Flags().StringSliceVar(&dataTypes, "data-type", nil, "Filter by data types")
-	root.Flags().StringSliceVar(&parsers, "parser", nil, "Filter by parser names")
-	root.Flags().StringVar(&contains, "contains", "", "Free-text search in message/filename")
-	root.Flags().Int64Var(&limit, "limit", 0, "Maximum events to output (0 = unlimited)")
+	flag.Parse()
 
-	kustoCmd := &cobra.Command{
-		Use:   "kusto-schema",
-		Short: "Print Kusto/ADX table creation commands",
-		Run: func(_ *cobra.Command, _ []string) {
-			fmt.Println(adx.KustoCreateTable)
-			fmt.Println()
-			fmt.Println(adx.KustoMapping)
-		},
+	if showVersion {
+		fmt.Printf("go2sort %s\n", version)
+		return
 	}
-	root.AddCommand(kustoCmd)
 
-	if err := root.Execute(); err != nil {
+	if flag.NArg() != 1 {
+		flag.Usage()
+		os.Exit(1)
+	}
+
+	var dtSlice, pSlice []string
+	if dataTypes != "" {
+		dtSlice = strings.Split(dataTypes, ",")
+	}
+	if parsers != "" {
+		pSlice = strings.Split(parsers, ",")
+	}
+
+	if err := runSort(flag.Arg(0), outputFormat, outputFile, filterExpr, startTime, endTime, dtSlice, pSlice, contains, limit); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
 }
