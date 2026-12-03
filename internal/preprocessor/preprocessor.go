@@ -1,4 +1,3 @@
-// Package preprocessor provides its declared functionality.
 package preprocessor
 
 import (
@@ -11,13 +10,11 @@ import (
 	"time"
 )
 
-// Preprocessor is a Preprocessor struct.
 type Preprocessor struct {
 	kb     *KnowledgeBase
 	logger *slog.Logger
 }
 
-// New creates a new preprocessor instance.
 func New(logger *slog.Logger) *Preprocessor {
 	return &Preprocessor{
 		kb:     NewKnowledgeBase(),
@@ -25,7 +22,7 @@ func New(logger *slog.Logger) *Preprocessor {
 	}
 }
 
-// Process performs the Process operation.
+// Process scans the evidence root for hostname, OS, timezone, and user accounts.
 func (p *Preprocessor) Process(sourcePath string) *KnowledgeBase {
 	p.kb.SourcePath = sourcePath
 

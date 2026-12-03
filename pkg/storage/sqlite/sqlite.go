@@ -1,4 +1,4 @@
-// Package sqlite provides its declared functionality.
+// Package sqlite implements timeline event storage backed by SQLite.
 package sqlite
 
 import (

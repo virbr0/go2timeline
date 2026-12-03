@@ -1,4 +1,3 @@
-// Package registry provides its declared functionality.
 package registry
 
 import (
@@ -23,7 +22,7 @@ func (p *testParser) Parse(_ context.Context, _ string, _ io.ReadSeeker, _ func(
 	return nil
 }
 
-// TestRegisterAndGet performs the TestRegisterAndGet operation.
+// TestRegisterAndGet verifies parsers can be registered and retrieved by name.
 func TestRegisterAndGet(t *testing.T) { //nolint:paralleltest // mutates global registry state
 	// Save and restore global state
 	mu.Lock()
@@ -65,7 +64,7 @@ func TestRegisterAndGet(t *testing.T) { //nolint:paralleltest // mutates global 
 	}
 }
 
-// TestRegisterDuplicate performs the TestRegisterDuplicate operation.
+// TestRegisterDuplicate verifies that registering the same name twice panics.
 func TestRegisterDuplicate(t *testing.T) { //nolint:paralleltest // mutates global registry state
 	mu.Lock()
 	saved := parsers

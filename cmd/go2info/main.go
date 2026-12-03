@@ -1,4 +1,3 @@
-// Package main provides its declared functionality.
 package main
 
 import (

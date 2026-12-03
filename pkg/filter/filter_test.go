@@ -1,4 +1,3 @@
-// Package filter provides its declared functionality.
 package filter
 
 import (
@@ -8,7 +7,7 @@ import (
 	"github.com/go2timeline/go2timeline/pkg/event"
 )
 
-// TestFilterNil performs the TestFilterNil operation.
+// TestFilterNil verifies a nil filter matches everything (no filtering).
 func TestFilterNil(t *testing.T) {
 	t.Parallel()
 
@@ -20,7 +19,7 @@ func TestFilterNil(t *testing.T) {
 	}
 }
 
-// TestFilterTimeRange performs the TestFilterTimeRange operation.
+// TestFilterTimeRange verifies events outside the start/end window are excluded.
 func TestFilterTimeRange(t *testing.T) {
 	t.Parallel()
 
@@ -50,7 +49,7 @@ func TestFilterTimeRange(t *testing.T) {
 	}
 }
 
-// TestFilterDataTypes performs the TestFilterDataTypes operation.
+// TestFilterDataTypes verifies only events matching the allowed data types pass.
 func TestFilterDataTypes(t *testing.T) {
 	t.Parallel()
 
@@ -65,7 +64,7 @@ func TestFilterDataTypes(t *testing.T) {
 	}
 }
 
-// TestFilterContains performs the TestFilterContains operation.
+// TestFilterContains verifies case-insensitive substring search in message and filename.
 func TestFilterContains(t *testing.T) {
 	t.Parallel()
 

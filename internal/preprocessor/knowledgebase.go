@@ -1,11 +1,10 @@
-// Package preprocessor provides its declared functionality.
 package preprocessor
 
 import (
 	"time"
 )
 
-// KnowledgeBase is a KnowledgeBase struct.
+// KnowledgeBase holds host metadata extracted from evidence before parsing.
 type KnowledgeBase struct {
 	Hostname       string
 	FQDN           string
@@ -19,7 +18,6 @@ type KnowledgeBase struct {
 	CollectionTime time.Time
 }
 
-// UserAccount is a UserAccount struct.
 type UserAccount struct {
 	UID      string
 	GID      string
@@ -29,14 +27,13 @@ type UserAccount struct {
 	Shell    string
 }
 
-// NewKnowledgeBase creates a new KnowledgeBase.
 func NewKnowledgeBase() *KnowledgeBase {
 	return &KnowledgeBase{
 		TimeZone: time.UTC,
 	}
 }
 
-// LookupUsername performs the LookupUsername operation.
+// LookupUsername resolves a numeric UID to a username via the parsed /etc/passwd.
 func (kb *KnowledgeBase) LookupUsername(uid string) string {
 	for _, u := range kb.Users {
 		if u.UID == uid {

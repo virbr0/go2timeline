@@ -1,4 +1,4 @@
-// Package sqliteutil implements the sqliteutil format parser.
+// Package sqliteutil provides shared helpers for parsers that read SQLite evidence files.
 package sqliteutil
 
 import (
@@ -10,12 +10,12 @@ import (
 	_ "github.com/mattn/go-sqlite3" // register sqlite3 driver
 )
 
-// OpenFromPath performs the OpenFromPath operation.
+// OpenFromPath opens a SQLite file read-only with journaling disabled.
 func OpenFromPath(path string) (*sql.DB, error) {
 	return sql.Open("sqlite3", fmt.Sprintf("file:%s?mode=ro&_journal_mode=OFF", path))
 }
 
-// IsSQLite performs the IsSQLite operation.
+// IsSQLite returns true if header starts with the SQLite magic bytes.
 func IsSQLite(header []byte) bool {
 	magic := []byte("SQLite format 3\000")
 	if len(header) < len(magic) {
@@ -31,7 +31,7 @@ func IsSQLite(header []byte) bool {
 	return true
 }
 
-// TableExists performs the TableExists operation.
+// TableExists checks sqlite_master for the named table.
 func TableExists(db *sql.DB, table string) bool {
 	var name string
 
@@ -42,7 +42,7 @@ func TableExists(db *sql.DB, table string) bool {
 
 var webkitEpoch = time.Date(1601, 1, 1, 0, 0, 0, 0, time.UTC)
 
-// WebKitToTime performs the WebKitToTime operation.
+// WebKitToTime converts Chrome/WebKit microseconds-since-1601 to time.Time.
 func WebKitToTime(microseconds int64) time.Time {
 	if microseconds <= 0 {
 		return time.Time{}
@@ -53,7 +53,7 @@ func WebKitToTime(microseconds int64) time.Time {
 
 var macAbsoluteEpoch = time.Date(2001, 1, 1, 0, 0, 0, 0, time.UTC)
 
-// MacAbsoluteToTime performs the MacAbsoluteToTime operation.
+// MacAbsoluteToTime converts macOS CFAbsoluteTime (seconds since 2001-01-01) to time.Time.
 func MacAbsoluteToTime(seconds float64) time.Time {
 	if seconds <= 0 {
 		return time.Time{}
@@ -65,7 +65,7 @@ func MacAbsoluteToTime(seconds float64) time.Time {
 	return macAbsoluteEpoch.Add(time.Duration(sec)*time.Second + time.Duration(nsec)*time.Nanosecond)
 }
 
-// PRTimeToTime performs the PRTimeToTime operation.
+// PRTimeToTime converts Mozilla PRTime (microseconds since Unix epoch) to time.Time.
 func PRTimeToTime(prtime int64) time.Time {
 	if prtime <= 0 {
 		return time.Time{}

@@ -1,4 +1,3 @@
-// Package syslog provides its declared functionality.
 package syslog
 
 import (
@@ -9,7 +8,7 @@ import (
 	"github.com/go2timeline/go2timeline/pkg/event"
 )
 
-// TestParseBSD performs the TestParseBSD operation.
+// TestParseBSD verifies parsing of traditional BSD syslog format (Mon DD HH:MM:SS).
 func TestParseBSD(t *testing.T) {
 	t.Parallel()
 
@@ -44,7 +43,7 @@ Jan  5 14:32:02 myhost sudo[1235]: root : TTY=pts/0 ; PWD=/root ; COMMAND=/bin/l
 	}
 }
 
-// TestParseRFC3339 performs the TestParseRFC3339 operation.
+// TestParseRFC3339 verifies parsing of ISO 8601 / RFC 3339 timestamped syslog lines.
 func TestParseRFC3339(t *testing.T) {
 	t.Parallel()
 
@@ -70,7 +69,7 @@ func TestParseRFC3339(t *testing.T) {
 	}
 }
 
-// TestCanParse performs the TestCanParse operation.
+// TestCanParse verifies file path and header-based detection of syslog files.
 func TestCanParse(t *testing.T) {
 	t.Parallel()
 

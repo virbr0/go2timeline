@@ -1,4 +1,4 @@
-// Package l2t provides its declared functionality.
+// Package l2t implements the log2timeline CSV output format (l2tcsv).
 package l2t
 
 import (

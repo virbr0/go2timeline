@@ -1,4 +1,4 @@
-// Package engine provides its declared functionality.
+// Package engine orchestrates concurrent artifact extraction into a timeline store.
 package engine
 
 import (

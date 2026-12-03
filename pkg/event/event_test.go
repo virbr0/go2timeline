@@ -1,11 +1,10 @@
-// Package event provides its declared functionality.
 package event
 
 import (
 	"testing"
 )
 
-// TestNewStream performs the TestNewStream operation.
+// TestNewStream verifies that NewStream returns non-nil channels with the requested buffer.
 func TestNewStream(t *testing.T) {
 	t.Parallel()
 

@@ -208,7 +208,7 @@ func runExtraction(b *testing.B, dataDir string, workers int) {
 	}
 }
 
-// BenchmarkExtraction_Small performs the BenchmarkExtraction_Small operation.
+// 10k syslog + 10k jsonl + 5k bodyfile + 1k wtmp records, all CPUs.
 func BenchmarkExtraction_Small(b *testing.B) {
 	dir := b.TempDir()
 	if err := generateTestData(dir, 1); err != nil {
@@ -219,7 +219,7 @@ func BenchmarkExtraction_Small(b *testing.B) {
 	runExtraction(b, dir, runtime.NumCPU())
 }
 
-// BenchmarkExtraction_Medium performs the BenchmarkExtraction_Medium operation.
+// 10x the small dataset, all CPUs.
 func BenchmarkExtraction_Medium(b *testing.B) {
 	dir := b.TempDir()
 	if err := generateTestData(dir, 10); err != nil {
@@ -230,7 +230,7 @@ func BenchmarkExtraction_Medium(b *testing.B) {
 	runExtraction(b, dir, runtime.NumCPU())
 }
 
-// BenchmarkExtraction_Large performs the BenchmarkExtraction_Large operation.
+// 50x the small dataset, all CPUs.
 func BenchmarkExtraction_Large(b *testing.B) {
 	dir := b.TempDir()
 	if err := generateTestData(dir, 50); err != nil {
@@ -241,7 +241,7 @@ func BenchmarkExtraction_Large(b *testing.B) {
 	runExtraction(b, dir, runtime.NumCPU())
 }
 
-// BenchmarkExtraction_Workers1 performs the BenchmarkExtraction_Workers1 operation.
+// Single-threaded extraction to measure baseline without parallelism.
 func BenchmarkExtraction_Workers1(b *testing.B) {
 	dir := b.TempDir()
 	if err := generateTestData(dir, 10); err != nil {
@@ -251,7 +251,7 @@ func BenchmarkExtraction_Workers1(b *testing.B) {
 	runExtraction(b, dir, 1)
 }
 
-// BenchmarkExtraction_Workers4 performs the BenchmarkExtraction_Workers4 operation.
+// 4 workers to measure scaling from 1 → 4.
 func BenchmarkExtraction_Workers4(b *testing.B) {
 	dir := b.TempDir()
 	if err := generateTestData(dir, 10); err != nil {
@@ -261,7 +261,7 @@ func BenchmarkExtraction_Workers4(b *testing.B) {
 	runExtraction(b, dir, 4)
 }
 
-// BenchmarkExtraction_Workers8 performs the BenchmarkExtraction_Workers8 operation.
+// 8 workers to measure scaling from 4 → 8.
 func BenchmarkExtraction_Workers8(b *testing.B) {
 	dir := b.TempDir()
 	if err := generateTestData(dir, 10); err != nil {
@@ -271,7 +271,7 @@ func BenchmarkExtraction_Workers8(b *testing.B) {
 	runExtraction(b, dir, 8)
 }
 
-// BenchmarkExtraction_Workers16 performs the BenchmarkExtraction_Workers16 operation.
+// 16 workers to find the point of diminishing returns.
 func BenchmarkExtraction_Workers16(b *testing.B) {
 	dir := b.TempDir()
 	if err := generateTestData(dir, 10); err != nil {
@@ -307,21 +307,21 @@ func benchParser(b *testing.B, parserName, filename string, n int, gen func(stri
 	}
 }
 
-// BenchmarkParser_Syslog performs the BenchmarkParser_Syslog operation.
+// Isolate syslog parser throughput (100k lines).
 func BenchmarkParser_Syslog(b *testing.B) { benchParser(b, "syslog", "syslog", 100000, generateSyslog) }
 
-// BenchmarkParser_JSONL performs the BenchmarkParser_JSONL operation.
+// Isolate JSONL parser throughput (100k lines).
 func BenchmarkParser_JSONL(b *testing.B) { benchParser(b, "jsonl", "app.jsonl", 100000, generateJSONL) }
 
-// BenchmarkParser_Bodyfile performs the BenchmarkParser_Bodyfile operation.
+// Isolate bodyfile parser throughput (100k entries).
 func BenchmarkParser_Bodyfile(b *testing.B) {
 	benchParser(b, "bodyfile", "disk.body", 100000, generateBodyfile)
 }
 
-// BenchmarkParser_UTMP performs the BenchmarkParser_UTMP operation.
+// Isolate UTMP binary parser throughput (10k records).
 func BenchmarkParser_UTMP(b *testing.B) { benchParser(b, "utmp", "wtmp", 10000, generateWtmp) }
 
-// BenchmarkStorage_Write performs the BenchmarkStorage_Write operation.
+// Measure SQLite batched write throughput (100k events per iteration).
 func BenchmarkStorage_Write(b *testing.B) {
 	for i := range b.N {
 		dbPath := filepath.Join(b.TempDir(), fmt.Sprintf("bench_%d.db", i))
@@ -351,7 +351,7 @@ func BenchmarkStorage_Write(b *testing.B) {
 	}
 }
 
-// BenchmarkStorage_Read performs the BenchmarkStorage_Read operation.
+// Measure SQLite sequential read throughput over 100k stored events.
 func BenchmarkStorage_Read(b *testing.B) {
 	dbPath := filepath.Join(b.TempDir(), "read_bench.db")
 	store := sqlite.New()

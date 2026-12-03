@@ -1,4 +1,4 @@
-// Package csv provides its declared functionality.
+// Package csv implements the CSV output formatter.
 package csv
 
 import (

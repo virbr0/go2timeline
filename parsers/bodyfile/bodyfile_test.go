@@ -1,4 +1,3 @@
-// Package bodyfile provides its declared functionality.
 package bodyfile
 
 import (
@@ -9,7 +8,7 @@ import (
 	"github.com/go2timeline/go2timeline/pkg/event"
 )
 
-// TestParseBodyfile performs the TestParseBodyfile operation.
+// TestParseBodyfile verifies parsing of Sleuth Kit bodyfile format (pipe-delimited, 4 timestamps per entry).
 func TestParseBodyfile(t *testing.T) {
 	t.Parallel()
 
@@ -45,7 +44,7 @@ func TestParseBodyfile(t *testing.T) {
 	}
 }
 
-// TestCanParse performs the TestCanParse operation.
+// TestCanParse verifies detection by .body/.bodyfile extension and pipe-delimited header.
 func TestCanParse(t *testing.T) {
 	t.Parallel()
 

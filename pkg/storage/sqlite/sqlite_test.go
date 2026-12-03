@@ -12,7 +12,7 @@ import (
 	"github.com/go2timeline/go2timeline/pkg/storage"
 )
 
-// TestRoundTrip performs the TestRoundTrip operation.
+// TestRoundTrip writes one event and reads it back, verifying all fields survive.
 func TestRoundTrip(t *testing.T) {
 	t.Parallel()
 
@@ -104,7 +104,7 @@ func TestRoundTrip(t *testing.T) {
 	}
 }
 
-// TestBatchWrite performs the TestBatchWrite operation.
+// TestBatchWrite verifies that 1000 events written in a batch are all persisted.
 func TestBatchWrite(t *testing.T) {
 	t.Parallel()
 
