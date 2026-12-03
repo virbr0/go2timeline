@@ -80,7 +80,8 @@ You now have three binaries sitting right there. No pip, no venv, no Docker, no 
 # Auto-detect hostname from the evidence itself (reads /etc/hostname etc.)
 ./go2timeline -o timeline.db /mnt/disk-image
 
-# Source files are in a non-UTC timezone (syslog, dpkg, etc. have no TZ info)
+# Source files are in a specific timezone (syslog, dpkg, etc. have no TZ info)
+./go2timeline -timezone "UTC" -o timeline.db /path/to/evidence
 ./go2timeline -timezone "Asia/Hong_Kong" -o timeline.db /path/to/evidence
 ./go2timeline -timezone "America/New_York" -o timeline.db /path/to/evidence
 ```
