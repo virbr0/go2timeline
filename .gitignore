@@ -1,0 +1,10 @@
+bin/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+dist/
+/go2timeline
+/go2timeline.test
+*.test
+benchmark-report.html
