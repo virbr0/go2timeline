@@ -84,6 +84,15 @@ func (e *Engine) Run(ctx context.Context) error {
 		e.kb = preprocessor.NewKnowledgeBase()
 	}
 
+	if e.cfg.PreferredTZ != "" {
+		loc, err := time.LoadLocation(e.cfg.PreferredTZ)
+		if err != nil {
+			return fmt.Errorf("invalid timezone %q: %w", e.cfg.PreferredTZ, err)
+		}
+		e.kb.TimeZone = loc
+		e.kb.TimeZoneName = e.cfg.PreferredTZ
+	}
+
 	if e.cfg.Hostname != "" {
 		e.kb.Hostname = e.cfg.Hostname
 	}
@@ -308,6 +317,20 @@ func (e *Engine) enrichAndSend(ctx context.Context, ev *event.Event, parserName,
 
 	if ev.Hostname == "" && e.kb.Hostname != "" {
 		ev.Hostname = e.kb.Hostname
+	}
+
+	// Reinterpret timezone-less timestamps as the source timezone.
+	// time.Parse returns UTC for formats without embedded TZ info;
+	// this treats the wall-clock values as local to the source machine.
+	if loc := e.kb.TimeZone; loc != nil && loc != time.UTC && !ev.Timestamp.IsZero() {
+		if zone, _ := ev.Timestamp.Zone(); zone == "UTC" {
+			t := ev.Timestamp
+			ev.Timestamp = time.Date(
+				t.Year(), t.Month(), t.Day(),
+				t.Hour(), t.Minute(), t.Second(), t.Nanosecond(),
+				loc,
+			).UTC()
+		}
 	}
 
 	select {

@@ -103,6 +103,7 @@ func main() {
 		recursive   bool
 		logLevel    string
 		hostname    string
+		timezone    string
 		preprocess  bool
 		showVersion bool
 	)
@@ -113,6 +114,7 @@ func main() {
 	flag.BoolVar(&recursive, "r", true, "Recurse into subdirectories")
 	flag.StringVar(&logLevel, "log-level", "info", "Log level (debug, info, warn, error)")
 	flag.StringVar(&hostname, "hostname", "", "Override hostname for all events")
+	flag.StringVar(&timezone, "timezone", "", "Source timezone (e.g. Asia/Hong_Kong, America/New_York)")
 	flag.BoolVar(&preprocess, "preprocess", true, "Auto-detect hostname/timezone/OS from artifacts")
 	flag.BoolVar(&showVersion, "version", false, "Print version and exit")
 
@@ -175,6 +177,7 @@ func main() {
 		Parsers:     parsers,
 		Recursive:   recursive,
 		Hostname:    hostname,
+		PreferredTZ: timezone,
 		Preprocess:  preprocess,
 	}, store, logger)
 
