@@ -172,7 +172,7 @@ Shows you event count, which parsers matched, what data types were found.
 | `-p syslog,utmp` | Only use specific parsers (comma-separated) |
 | `-r=false` | Don't recurse into subdirectories |
 | `-hostname "NAME"` | Set hostname on every event |
-| `-timezone "Asia/Hong_Kong"` | Source timezone for formats without TZ info |
+| `-timezone "US/Eastern"` | Source timezone for formats without TZ info (default: UTC) |
 | `-preprocess=false` | Disable auto-detect hostname/OS/timezone (on by default) |
 | `-log-level debug` | Verbose logging |
 
