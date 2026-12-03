@@ -17,7 +17,7 @@ curl -L https://github.com/virbr0/go2timeline/releases/latest/download/go2timeli
 curl -L https://github.com/virbr0/go2timeline/releases/latest/download/go2timeline-v0.1.0-linux-arm64.tar.gz | tar xz
 
 # Then just run it
-./go2timeline-linux-amd64 --preprocess /path/to/evidence -o timeline.db
+./go2timeline-linux-amd64 -o timeline.db /path/to/evidence
 ```
 
 No Go, no compiler, no build step. Just raw, unverified binaries from the internet. Living dangerously. If you want to do it the right way and actually see what you're running, keep reading.
@@ -57,7 +57,7 @@ sudo pacman -S base-devel          # Arch
 Clone it and build the three binaries:
 
 ```bash
-git clone https://github.com/go2timeline/go2timeline.git
+git clone https://github.com/virbr0/go2timeline.git
 cd go2timeline
 
 # Build all three tools
@@ -72,31 +72,31 @@ You now have three binaries sitting right there. No pip, no venv, no Docker, no 
 
 ```bash
 # Basic — just throw a folder at it
-./go2timeline /path/to/evidence -o timeline.db
+./go2timeline -o timeline.db /path/to/evidence
 
 # With a hostname (so every event row says what machine it came from)
-./go2timeline --hostname "WORKSTATION-42" /path/to/evidence -o timeline.db
+./go2timeline -hostname "WORKSTATION-42" -o timeline.db /path/to/evidence
 
 # Auto-detect hostname from the evidence itself (reads /etc/hostname etc.)
-./go2timeline --preprocess /mnt/disk-image -o timeline.db
+./go2timeline -o timeline.db /mnt/disk-image
 ```
 
-It'll chew through the files, match them against allparsers, and dump everything into a SQLite database, hopefully.
+Preprocessing (hostname/OS/timezone detection) is on by default. It'll chew through the files, match them against all parsers, and dump everything into a SQLite database, hopefully.
 
 ## Step 4: Get Your Timeline Out
 
 ```bash
 # ADX-ready JSONL (every row has a Hostname column, ready to ingest)
-./go2sort --format adx timeline.db > timeline.jsonl
+./go2sort -f adx timeline.db > timeline.jsonl
 
 # Plain JSON lines
-./go2sort --format jsonl timeline.db > timeline.jsonl
+./go2sort -f jsonl timeline.db > timeline.jsonl
 
 # CSV
-./go2sort --format csv timeline.db > timeline.csv
+./go2sort -f csv timeline.db > timeline.csv
 
 # Classic log2timeline CSV format (if you're used to that)
-./go2sort --format l2tcsv timeline.db > timeline.csv
+./go2sort -f l2tcsv timeline.db > timeline.csv
 ```
 
 ## Step 5: Filter Stuff (Optional)
@@ -105,19 +105,19 @@ Don't want 300K events? Filter it:
 
 ```bash
 # Only events from a time range
-./go2sort --start 2024-01-01T00:00:00Z --end 2024-02-01T00:00:00Z timeline.db
+./go2sort -start 2024-01-01T00:00:00Z -end 2024-02-01T00:00:00Z timeline.db
 
 # Only syslog events
-./go2sort --parser syslog timeline.db
+./go2sort -parser syslog timeline.db
 
 # Only browser history
-./go2sort --data-type "chrome:history:page_visited" timeline.db
+./go2sort -data-type "chrome:history:page_visited" timeline.db
 
 # Search for a string
-./go2sort --contains "admin" timeline.db
+./go2sort -contains "admin" timeline.db
 
 # Combine them
-./go2sort --format adx --parser syslog --contains "failed" --limit 1000 timeline.db
+./go2sort -f adx -parser syslog -contains "failed" -limit 1000 timeline.db
 ```
 
 ## Step 6: ADX Ingestion (If That's Your Thing)
@@ -162,11 +162,11 @@ Shows you event count, which parsers matched, what data types were found.
 |------|-------------|
 | `-o timeline.db` | Output file (default: timeline.db) |
 | `-w 8` | Number of worker threads (default: all your CPUs) |
-| `-p syslog,utmp` | Only use specific parsers |
+| `-p syslog,utmp` | Only use specific parsers (comma-separated) |
 | `-r=false` | Don't recurse into subdirectories |
-| `--hostname "NAME"` | Set hostname on every event |
-| `--preprocess` | Auto-detect hostname/OS/timezone from evidence (on by default) |
-| `--log-level debug` | Verbose logging |
+| `-hostname "NAME"` | Set hostname on every event |
+| `-preprocess=false` | Disable auto-detect hostname/OS/timezone (on by default) |
+| `-log-level debug` | Verbose logging |
 
 **go2sort:**
 
@@ -174,11 +174,11 @@ Shows you event count, which parsers matched, what data types were found.
 |------|-------------|
 | `-f adx` | Output format: adx, jsonl, csv, l2tcsv |
 | `-o out.jsonl` | Output file (default: stdout) |
-| `--start`, `--end` | Time range filter (RFC3339) |
-| `--parser syslog` | Filter by parser name |
-| `--data-type X` | Filter by data type |
-| `--contains "text"` | Search in messages/filenames |
-| `--limit 1000` | Max events to output |
+| `-start`, `-end` | Time range filter (RFC3339) |
+| `-parser syslog` | Filter by parser name (comma-separated) |
+| `-data-type X` | Filter by data type (comma-separated) |
+| `-contains "text"` | Search in messages/filenames |
+| `-limit 1000` | Max events to output |
 
 ## Direct SQLite Access
 
