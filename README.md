@@ -79,9 +79,15 @@ You now have three binaries sitting right there. No pip, no venv, no Docker, no 
 
 # Auto-detect hostname from the evidence itself (reads /etc/hostname etc.)
 ./go2timeline -o timeline.db /mnt/disk-image
+
+# Source files are in a non-UTC timezone (syslog, dpkg, etc. have no TZ info)
+./go2timeline -timezone "Asia/Hong_Kong" -o timeline.db /path/to/evidence
+./go2timeline -timezone "America/New_York" -o timeline.db /path/to/evidence
 ```
 
-Preprocessing (hostname/OS/timezone detection) is on by default. It'll chew through the files, match them against all parsers, and dump everything into a SQLite database, hopefully.
+Preprocessing (hostname/OS/timezone detection) is on by default. If `-timezone` is set, timestamps from formats without embedded timezone info (syslog, dpkg, apache, etc.) are reinterpreted as local to the source machine and stored as UTC. Formats that already carry timezone info (RFC3339, Chrome/WebKit epoch, etc.) are unaffected.
+
+It'll chew through the files, match them against all parsers, and dump everything into a SQLite database, hopefully.
 
 ## Step 4: Get Your Timeline Out
 
@@ -165,6 +171,7 @@ Shows you event count, which parsers matched, what data types were found.
 | `-p syslog,utmp` | Only use specific parsers (comma-separated) |
 | `-r=false` | Don't recurse into subdirectories |
 | `-hostname "NAME"` | Set hostname on every event |
+| `-timezone "Asia/Hong_Kong"` | Source timezone for formats without TZ info |
 | `-preprocess=false` | Disable auto-detect hostname/OS/timezone (on by default) |
 | `-log-level debug` | Verbose logging |
 
