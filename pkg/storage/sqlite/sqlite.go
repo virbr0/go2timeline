@@ -104,20 +104,21 @@ func (s *Store) BeginBatch() error {
 }
 
 // CommitBatch commits the current batch transaction.
+// Returns nil if no transaction is active.
 func (s *Store) CommitBatch() error {
 	if s.stmt != nil {
 		_ = s.stmt.Close()
 		s.stmt = nil
 	}
 
-	if s.tx != nil {
-		err := s.tx.Commit()
-		s.tx = nil
-
-		return err
+	if s.tx == nil {
+		return nil
 	}
 
-	return nil
+	err := s.tx.Commit()
+	s.tx = nil
+
+	return err
 }
 
 func (s *Store) marshalJSON(v any) string {

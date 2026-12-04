@@ -359,8 +359,16 @@ func (e *Engine) writeEvents(ctx context.Context, events <-chan *event.Event, er
 	for ev := range events {
 		if err := e.store.WriteEvent(ctx, ev); err != nil {
 			atomic.AddInt64(&e.status.Errors, 1)
-
 			errs <- fmt.Errorf("write event: %w", err)
+
+			if ok {
+				_ = batcher.CommitBatch()
+				if err := batcher.BeginBatch(); err != nil {
+					e.logger.Error("restart batch after write error", "error", err)
+				}
+			}
+
+			continue
 		}
 
 		count++
