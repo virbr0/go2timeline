@@ -107,7 +107,9 @@ func (e *Engine) Run(ctx context.Context) error {
 		"workers", e.cfg.Workers,
 		"parsers", len(parsers),
 		"hostname", e.kb.Hostname,
+		"os", e.kb.Distribution,
 		"timezone", e.kb.TimeZoneName,
+		"users", len(e.kb.Users),
 	)
 
 	if err := e.store.Open(e.cfg.StoragePath); err != nil {

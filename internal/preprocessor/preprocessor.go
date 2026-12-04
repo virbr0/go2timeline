@@ -36,13 +36,6 @@ func (p *Preprocessor) Process(sourcePath string) *KnowledgeBase {
 	p.findTimezone(sourcePath)
 	p.findUsers(sourcePath)
 
-	p.logger.Info("preprocessing complete",
-		"hostname", p.kb.Hostname,
-		"os", p.kb.Distribution,
-		"timezone", p.kb.TimeZoneName,
-		"users", len(p.kb.Users),
-	)
-
 	return p.kb
 }
 
